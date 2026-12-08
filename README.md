@@ -4,7 +4,7 @@ AI-powered GitHub code reviews that catch bugs, security issues, and maintainabi
 
 ## Features
 
-- **AI Code Review** — Automatically analyzes pull request diffs using Google Gemini (`gemini-2.0-flash-lite`) and provides structured feedback with severity levels, categories, and actionable suggestions.
+- **AI Code Review** — Automatically analyzes pull request diffs using Google Gemini (`gemini-3.5-flash-lite`, with automatic model fallback) and provides structured feedback with severity levels, categories, and actionable suggestions.
 - **GitHub Integration** — Connect your GitHub account via OAuth, browse repositories, and review pull requests directly from the dashboard.
 - **Risk Scoring** — Each review generates a risk score (0–100) to help prioritize what needs attention.
 - **Diff Viewer** — Visual diff viewer to inspect file-level changes alongside AI-generated comments.
@@ -21,7 +21,7 @@ AI-powered GitHub code reviews that catch bugs, security issues, and maintainabi
 | API | [tRPC v11](https://trpc.io) |
 | Auth | [Better Auth](https://www.better-auth.com) (Email + GitHub OAuth) |
 | Database | PostgreSQL with [Prisma ORM](https://www.prisma.io) |
-| AI | [Google Gemini](https://ai.google.dev) (`gemini-2.0-flash-lite`) |
+| AI | [Google Gemini](https://ai.google.dev) (`gemini-3.5-flash-lite`) |
 | Background Jobs | [Inngest](https://www.inngest.com) |
 | Data Fetching | TanStack React Query |
 

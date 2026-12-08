@@ -44,9 +44,15 @@ interface ReviewResultProps {
     error: string | null;
     createdAt: Date;
   };
+  onRetry?: () => void;
+  isRetrying?: boolean;
 }
 
-export function ReviewResult({ review }: ReviewResultProps) {
+export function ReviewResult({
+  review,
+  onRetry,
+  isRetrying = false,
+}: ReviewResultProps) {
   if (review.status === "PENDING") {
     return (
       <Card>
@@ -146,11 +152,44 @@ export function ReviewResult({ review }: ReviewResultProps) {
               <p className="text-sm text-muted-foreground">
                 {review.error || "Please try again later or contact support"}
               </p>
-              <Button variant={"outline"} className="mt-6">
-                Retry Analysis
-              </Button>
+              {onRetry && (
+                <Button
+                  variant={"outline"}
+                  className="mt-6"
+                  onClick={onRetry}
+                  disabled={isRetrying}
+                >
+                  {isRetrying ? "Retrying..." : "Retry Analysis"}
+                </Button>
+              )}
             </div>
           </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (review.status === "CANCELLED") {
+    return (
+      <Card>
+        <CardContent className="py-16 px-6 text-center">
+          <div className="mx-auto size-14 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center mb-4">
+            <XCircle className="size-7 text-orange-500" />
+          </div>
+          <h3 className="text-lg font-semibold">Review cancelled</h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            This analysis was stopped before completion.
+          </p>
+          {onRetry && (
+            <Button
+              variant={"outline"}
+              className="mt-6"
+              onClick={onRetry}
+              disabled={isRetrying}
+            >
+              {isRetrying ? "Starting..." : "Run Review Again"}
+            </Button>
+          )}
         </CardContent>
       </Card>
     );

@@ -1,6 +1,7 @@
+import { NonRetriableError } from "inngest";
 import { inngest } from "../client";
 import { db } from "@/server/db";
-import { reviewCode } from "@/server/services/ai";
+import { NonRetriableAIError, reviewCode } from "@/server/services/ai";
 import {
   fetchPullRequest,
   fetchPullRequestFiles,
@@ -28,7 +29,7 @@ async function isCancelled(reviewId: string): Promise<boolean> {
 export const reviewPR = inngest.createFunction(
   {
     id: "review-pr",
-    retries: 0,
+    retries: 2,
     onFailure: async ({ event }) => {
       const { reviewId } = event.data.event.data;
       // Mark review as FAILED in DB whenever Inngest marks the function as failed
@@ -151,18 +152,36 @@ export const reviewPR = inngest.createFunction(
       return { success: false, error: "Review was cancelled" };
     }
 
-    const reviewResult = await step.run("generate-review", async () => {
-      return reviewCode(
-        pr.title,
-        files.map((f) => ({
-          filename: f.filename,
-          status: f.status,
-          additions: f.additions,
-          deletions: f.deletions,
-          patch: f.patch,
-        })),
-      );
+    const reviewOutcome = await step.run("generate-review", async () => {
+      if (await isCancelled(reviewId)) {
+        return { cancelled: true as const, review: null };
+      }
+
+      try {
+        const review = await reviewCode(
+          pr.title,
+          files.map((f) => ({
+            filename: f.filename,
+            status: f.status,
+            additions: f.additions,
+            deletions: f.deletions,
+            patch: f.patch,
+          })),
+        );
+        return { cancelled: false as const, review };
+      } catch (error) {
+        if (error instanceof NonRetriableAIError) {
+          throw new NonRetriableError(error.message);
+        }
+        throw error;
+      }
     });
+
+    if (reviewOutcome.cancelled || !reviewOutcome.review) {
+      return { success: false, error: "Review was cancelled" };
+    }
+
+    const reviewResult = reviewOutcome.review;
 
     // Check if cancelled before saving result
     const cancelledBeforeSave = await step.run(

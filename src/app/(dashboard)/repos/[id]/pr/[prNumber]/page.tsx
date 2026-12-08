@@ -362,7 +362,13 @@ export default function PullRequestDetailPage({ params }: PageProps) {
       {activeTab === "review" && (
         <div>
           {latestReview.data ? (
-            <ReviewResult review={latestReview.data} />
+            <ReviewResult
+              review={latestReview.data}
+              onRetry={() =>
+                triggerReview.mutate({ repositoryId: id, prNumber: prNum })
+              }
+              isRetrying={triggerReview.isPending}
+            />
           ) : (
             <Card>
               <CardContent className="py-16 text-center">
